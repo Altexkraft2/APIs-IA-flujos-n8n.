@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe Técnico: Integración de APIs de IA mediante Flujos en n8n</title>
+    <style>
+        /* Estilo tipo documento Word en blanco y negro */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.6;
+            color: #000;
+            background-color: #fff;
+            max-width: 210mm; /* Tamaño A4 */
+            margin: 0 auto;
+            padding: 25mm; /* Margen para impresión */
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Encabezados y títulos */
+        h1, h2, h3, h4 {
+            font-weight: bold;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            page-break-after: avoid;
+        }
+        
+        h1 {
+            font-size: 28pt;
+            text-align: center;
+            margin-top: 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #000;
+        }
+        
+        h2 {
+            font-size: 18pt;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #333;
+        }
+        
+        h3 {
+            font-size: 14pt;
+            font-style: italic;
+        }
+        
+        h4 {
+            font-size: 12pt;
+            font-weight: normal;
+            text-decoration: underline;
+        }
+        
+        /* Índice didáctico */
+        .indice {
+            margin: 30px 0;
+            padding: 15px;
+            border: 1px solid #000;
+            page-break-inside: avoid;
+        }
+        
+        .indice h2 {
+            margin-top: 0;
+            text-align: center;
+            border: none;
+        }
+        
+        .indice ul {
+            list-style-type: none;
+            margin-left: 20px;
+        }
+        
+        .indice li {
+            margin: 8px 0;
+            position: relative;
+        }
+        
+        .indice a {
+            color: #000;
+            text-decoration: none;
+            display: block;
+            padding: 2px 0;
+        }
+        
+        .indice a:hover {
+            text-decoration: underline;
+        }
+        
+        .indice .subindice {
+            margin-left: 30px;
+            list-style-type: square;
+        }
+        
+        /* Contenido principal */
+        .contenido {
+            margin-top: 30px;
+        }
+        
+        .seccion {
+            margin-bottom: 30px;
+            page-break-inside: avoid;
+        }
+        
+        /* Párrafos y texto */
+        p {
+            margin-bottom: 12px;
+            text-align: justify;
+            line-height: 1.6;
+        }
+        
+        .resaltado {
+            font-weight: bold;
+        }
+        
+        /* Listas */
+        ul, ol {
+            margin-left: 36px;
+            margin-bottom: 12px;
+        }
+        
+        li {
+            margin-bottom: 6px;
+        }
+        
+        /* Ejemplos y bloques especiales */
+        .ejemplo {
+            margin: 15px 0;
+            padding: 12px;
+            border-left: 3px solid #666;
+            background-color: #f9f9f9;
+            font-style: italic;
+        }
+        
+        .definicion {
+            margin: 15px 0;
+            padding: 10px;
+            border: 1px dashed #666;
+        }
+        
+        /* Tablas */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            page-break-inside: avoid;
+        }
+        
+        th, td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        
+        th {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+        
+        /* Encabezado y pie de página */
+        .encabezado {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #000;
+        }
+        
+        .subtitulo {
+            font-size: 14pt;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        
+        .fecha {
+            text-align: right;
+            font-style: italic;
+            margin-top: 20px;
+        }
+        
+        .pie-pagina {
+            margin-top: 40px;
+            padding-top: 10px;
+            border-top: 1px solid #000;
+            font-size: 10pt;
+            text-align: center;
+        }
+        
+        /* Estilos para impresión */
+        @media print {
+            body {
+                box-shadow: none;
+                padding: 20mm;
+            }
+            
+            .no-print {
+                display: none;
+            }
+            
+            h1, h2, h3, h4 {
+                page-break-after: avoid;
+            }
+            
+            p, ul, ol, table {
+                page-break-inside: avoid;
+            }
+        }
+        
+        /* Enlaces internos */
+        a {
+            color: #000;
+            text-decoration: none;
+            border-bottom: 1px dotted #666;
+        }
+        
+        a:hover {
+            border-bottom: 1px solid #000;
+        }
+        
+        /* Separadores */
+        .separador {
+            height: 1px;
+            background-color: #000;
+            margin: 20px 0;
+            width: 100%;
+        }
+        
+        /* Numeración de secciones */
+        .numero-seccion {
+            display: inline-block;
+            width: 30px;
+            font-weight: bold;
+        }
+        
+        /* Enlace para volver al índice */
+        .volver-indice {
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+        }
+        
+        .volver-indice a {
+            color: #000;
+            text-decoration: none;
+            border-bottom: 1px solid #000;
+            padding: 5px 15px;
+        }
+        
+        .volver-indice a:hover {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado del documento -->
+    <div class="encabezado">
+        <P>Jesus peña</P>
+        <p>31495853</p>
+        <h1>INTELIGENCIA ARTIFICIAL</h1>
+        <div class="subtitulo">Integración de APIs de Inteligencia Artificial mediante Flujos en n8n</div>
+    </div>
+    
+    <!-- Índice didáctico -->
+    <div class="indice" id="indice">
+        <h2>ÍNDICE DIDÁCTICO</h2>
+        <ul>
+            <li><a href="#seccion1"><span class="numero-seccion">1.</span> Fundamentos Conceptuales de la Integración con APIs de IA</a></li>
+            <li><a href="#seccion2"><span class="numero-seccion">2.</span> n8n como Plataforma de Integración y Automatización</a></li>
+            <li><a href="#seccion3"><span class="numero-seccion">3.</span> Patrones de Integración de APIs de IA en n8n</a>
+                <ul class="subindice">
+                    <li><a href="#seccion3.1">3.1 Patrón de Enriquecimiento Cognitivo de Datos</a></li>
+                    <li><a href="#seccion3.2">3.2 Patrón de Automatización de Procesos Cognitivos</a></li>
+                    <li><a href="#seccion3.3">3.3 Patrón de Interfaz Conversacional Integrada</a></li>
+                    <li><a href="#seccion3.4">3.4 Patrón de Pipeline de Procesamiento Multimodal</a></li>
+                </ul>
+            </li>
+            <li><a href="#seccion4"><span class="numero-seccion">4.</span> Consideraciones Arquitectónicas para Flujos Robustos</a></li>
+            <li><a href="#seccion5"><span class="numero-seccion">5.</span> Estrategias de Optimización y Gestión de Costos</a></li>
+            <li><a href="#seccion6"><span class="numero-seccion">6.</span> Casos de Aplicación Empresarial</a></li>
+            <li><a href="#seccion7"><span class="numero-seccion">7.</span> Tendencias Evolutivas</a></li>
+            <li><a href="#seccion8"><span class="numero-seccion">8.</span> Desafíos Éticos y de Gobernanza</a></li>
+        </ul>
+    </div>
+    
+    <!-- Contenido principal -->
+    <div class="contenido">
+        <!-- Sección 1 -->
+        <div class="seccion" id="seccion1">
+            <h2><span class="numero-seccion">1.</span> Fundamentos Conceptuales de la Integración con APIs de Inteligencia Artificial</h2>
+            <p>La integración con <span class="resaltado">APIs de Inteligencia Artificial</span> representa la capacidad de conectar sistemas externos con modelos de IA pre-entrenados o servicios cognitivos a través de interfaces de programación estandarizadas. Esta aproximación traslada la complejidad del desarrollo y mantenimiento de modelos desde la organización hacia proveedores especializados, creando un ecosistema de "IA como servicio".</p>
+            
+            <h3>Naturaleza de las APIs de IA</h3>
+            <p>Estas APIs se distinguen por su capacidad de realizar inferencias complejas, procesar información no estructurada y generar outputs creativos o predictivos. Operan típicamente como caja negra donde la organización proporciona inputs y recibe outputs transformados. Los servicios abarcan dominios especializados:</p>
+            
+            <ul>
+                <li>Procesamiento de lenguaje natural</li>
+                <li>Visión computacional</li>
+                <li>Sistemas de recomendación</li>
+                <li>Modelos predictivos</li>
+                <li>Sistemas generativos para creación de contenido multimodal</li>
+            </ul>
+            
+            <h3>Modelos de consumo</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Modelo</th>
+                        <th>Características</th>
+                        <th>Casos de uso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Síncrono</strong></td>
+                        <td>Solicitud-respuesta inmediata</td>
+                        <td>Asistentes conversacionales, análisis instantáneos</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Asíncrono</strong></td>
+                        <td>Procesamiento en cola para operaciones batch</td>
+                        <td>Procesamiento de alto volumen, análisis por lotes</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Streaming</strong></td>
+                        <td>Flujos continuos de datos</td>
+                        <td>Traducción simultánea, monitoreo en tiempo real</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <p>La integración efectiva requiere considerar disponibilidad del proveedor, escalabilidad, consistencia en resultados y mecanismos de fallback. Las APIs de IA presentan particularidades como la naturaleza probabilística de sus outputs, limitaciones en tamaño de contexto y sesgos inherentes derivados de los datos de entrenamiento.</p>
+            
+        </div>
+        
+        <div class="separador"></div>
+        
+        <!-- Sección 2 -->
+        <div class="seccion" id="seccion2">
+            <h2><span class="numero-seccion">2.</span> n8n como Plataforma de Integración y Automatización</h2>
+            <p>n8n es una plataforma de orquestación de flujos de trabajo que permite conectar sistemas heterogéneos mediante una interfaz gráfica que representa procesos como secuencias de nodos. Cada nodo encapsula una funcionalidad específica: conexión a aplicaciones, transformación de datos, lógica condicional o manipulación de archivos.</p>
+            
+            <h3>Arquitectura y principios</h3>
+            <p>La plataforma se fundamenta en nodos independientes pero interconectables que se comunican a través de un formato de datos estandarizado. Su modelo de autoalojamiento otorga control total sobre infraestructura y flujos de datos, diferenciándose de soluciones SaaS que externalizan estos componentes. Esta característica es valiosa en contextos regulatorios estrictos o para organizaciones con políticas de soberanía de datos.</p>
+            
+            <h3>Capacidades para integración de IA</h3>
+            <p>n8n proporciona capacidades especializadas que abstraen la complejidad técnica:</p>
+            
+            <ul>
+                <li><span class="resaltado">Nodos HTTP genéricos:</span> Permiten conexión directa a cualquier API RESTful</li>
+                <li><span class="resaltado">Nodos específicos para proveedores:</span> OpenAI, Google AI o AWS Bedrock encapsulan autenticación, formatos de solicitud y manejo de errores particulares</li>
+                <li><span class="resaltado">Manejo de tipos de datos complejos:</span> embeddings vectoriales, archivos multimedia, JSON anidados y streams binarios</li>
+            </ul>
+            
+            <div class="definicion">
+                <p><strong>Mecanismos de transformación:</strong> Permiten adaptar outputs de sistemas legacy a formatos consumibles por APIs de IA, y viceversa. El manejo de errores robusto incluye capacidades para reintentos exponenciales ante límites de tasa, degradación elegante cuando servicios fallan, y circuit breakers que previenen el colapso de flujos completos.</p>
+            </div>
+            
+
+        </div>
+        
+        <div class="separador"></div>
+        
+        <!-- Sección 3 -->
+        <div class="seccion" id="seccion3">
+            <h2><span class="numero-seccion">3.</span> Patrones de Integración de APIs de IA en n8n</h2>
+            
+            <h3 id="seccion3.1">3.1 Patrón de Enriquecimiento Cognitivo de Datos</h3>
+            <p>Transforma datos crudos en información enriquecida mediante capas sucesivas de procesamiento inteligente. Un flujo ingesta datos transaccionales, aplica modelos de clustering para segmentación comportamental, procesa lenguaje natural para extraer temas y sentimientos, y genera perfiles predictivos mediante algoritmos de recomendación. n8n permite orquestar múltiples servicios especializados en secuencias lógicas.</p>
+            
+            <div class="ejemplo">
+                <p><strong>Ejemplo de implementación:</strong> Sistema de análisis de feedback de clientes que ingesta comentarios de múltiples canales, clasifica emociones, extrae temas principales y genera reportes ejecutivos automatizados.</p>
+            </div>
+            
+            <h3 id="seccion3.2">3.2 Patrón de Automatización de Procesos Cognitivos</h3>
+            <p>Automatiza cadenas completas de valor que tradicionalmente requerían intervención humana experta. Ejemplo: procesamiento de solicitudes de clientes donde un flujo recibe consultas en lenguaje natural, clasifica su intención, extrae entidades relevantes, consulta bases de conocimiento, genera respuestas personalizadas y actualiza sistemas CRM. La sofisticación aumenta con capacidades de aprendizaje donde resultados pasados retroalimentan modelos.</p>
+            
+            <h3 id="seccion3.3">3.3 Patrón de Interfaz Conversacional Integrada</h3>
+            <p>Crea asistentes virtuales unificados que operan a través de múltiples canales manteniendo contexto coherente. La arquitectura en n8n gestiona entrada desde diferentes adaptadores, normaliza solicitudes, mantiene historial de conversación, decide cuándo involucrar capacidades de IA externas versus sistemas internos, y formatea respuestas apropiadas para cada canal.</p>
+            
+            <h3 id="seccion3.4">3.4 Patrón de Pipeline de Procesamiento Multimodal</h3>
+            <p>Orquesta procesamiento secuencial y paralelo de diferentes modalidades de datos. Un caso avanzado procesa videoconferencias: extracción de audio, transcripción a texto, análisis de sentimiento, detección de emociones en video, identificación de hablantes y generación de resúmenes ejecutivos. n8n permite sincronizar procesos asíncronos y ensamblar resultados coherentes.</p>
+            
+
+        </div>
+        
+        <div class="separador"></div>
+        
+        <!-- Sección 4 -->
+        <div class="seccion" id="seccion4">
+            <h2><span class="numero-seccion">4.</span> Consideraciones Arquitectónicas para Flujos Robustos</h2>
+            
+            <h3>Diseño de Flujos Resilientes</h3>
+            <p>La resiliencia requiere estrategias específicas debido a la naturaleza impredecible de algunos servicios de IA:</p>
+            
+            <ul>
+                <li><span class="resaltado">Retry exponencial con backoff jitter:</span> Maneja limitaciones de tasa temporales</li>
+                <li><span class="resaltado">Circuit breakers:</span> Previenen que fallas en un servicio propaguen colapsos a todo el sistema</li>
+                <li><span class="resaltado">Colas de mensajería intermedias:</span> Desacoplan componentes de diferentes velocidades</li>
+                <li><span class="resaltado">Idempotencia:</span> Garantiza que reprocesamiento no cause efectos secundarios indeseados</li>
+            </ul>
+            
+            <h3>Manejo de Datos Sensibles</h3>
+            <p>La integración con APIs externas plantea desafíos únicos de privacidad:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Estrategia</th>
+                        <th>Implementación</th>
+                        <th>Beneficio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Minimización de datos</td>
+                        <td>Transmitir solo información necesaria</td>
+                        <td>Reduce exposición de datos sensibles</td>
+                    </tr>
+                    <tr>
+                        <td>Anonimización avanzada</td>
+                        <td>Tokenización irreversible o privacidad diferencial</td>
+                        <td>Protege identidades mientras mantiene utilidad</td>
+                    </tr>
+                    <tr>
+                        <td>Cifrado end-to-end</td>
+                        <td>Protección de datos en reposo dentro de colas</td>
+                        <td>Seguridad durante todo el ciclo de procesamiento</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Arquitectura de Monitoreo</h3>
+            <p>Sistemas que integran múltiples APIs requieren capacidades de observabilidad especializadas:</p>
+            
+            <ul>
+                <li><span class="resaltado">Métricas específicas:</span> Costo por operación, calidad de respuestas, latencia por componente, utilización de cuotas</li>
+                <li><span class="resaltado">Trazabilidad distribuida:</span> Permite seguir una solicitud a través de múltiples servicios</li>
+                <li><span class="resaltado">Canary deployments:</span> Permiten probar nuevas versiones de modelos con fracciones del tráfico antes de despliegue completo</li>
+            </ul>
+            
+
+        </div>
+        
+        <div class="separador"></div>
+        
+        <!-- Sección 5 -->
+        <div class="seccion" id="seccion5">
+            <h2><span class="numero-seccion">5.</span> Estrategias de Optimización y Gestión de Costos</h2>
+            
+            <h3>Optimización Técnica</h3>
+            <ul>
+                <li><span class="resaltado">Procesamiento por lotes:</span> Agrupa múltiples solicitudes independientes en una sola llamada API</li>
+                <li><span class="resaltado">Caching estratégico:</span> Almacena respuestas para consultas recurrentes</li>
+                <li><span class="resaltado">Compresión y transformación:</span> Downsampling de imágenes, resumen de textos largos o extracción de features</li>
+                <li><span class="resaltado">Prompt engineering:</span> Optimiza la relación costo-calidad mediante few-shot learning</li>
+            </ul>
+            
+            <h3>Gestión Económica</h3>
+            <p>La naturaleza de pago por uso requiere gestión financiera precisa:</p>
+            
+            <div class="definicion">
+                <p><strong>Sistemas de presupuesto:</strong> Establecen límites preventivos por departamento con mecanismos de throttling automático. La facturación detallada atribuye costos a unidades de negocio mediante tagging de operaciones.</p>
+            </div>
+            
+            <p>El análisis de ROI cuantifica beneficios contra costos directos de APIs e indirectos de implementación. Estrategias de multi-proveedor permiten comparación de costos para operaciones equivalentes y aprovechamiento de diferencias en modelos de facturación.</p>
+            
+
+        </div>
+        
+        <div class="separador"></div>
+        
+        <!-- Sección 6 -->
+        <div class="seccion" id="seccion6">
+            <h2><span class="numero-seccion">6.</span> Casos de Aplicación Empresarial</h2>
+            
+            <h3>Operaciones Comerciales y Ventas</h3>
+            <p>Automatización del ciclo completo de ventas: prospección inteligente mediante análisis de datos públicos, personalización masiva de comunicaciones con generación dinámica de contenido, análisis de sentimiento para predecir riesgo de abandono, y optimización de precios mediante modelos predictivos.</p>
+            
+            <div class="ejemplo">
+                <p><strong>Sistemas de attribution multicanal:</strong> Utilizan modelos de causalidad para asignar crédito de conversiones a lo largo de customer journeys complejos.</p>
+            </div>
+            
+            <h3>Servicio al Cliente</h3>
+            <p>Evolución hacia sistemas proactivos y predictivos:</p>
+            
+            <ul>
+                <li><span class="resaltado">Triaje automatizado:</span> Clasifica consultas por urgencia, complejidad y departamento apropiado utilizando NLP</li>
+                <li><span class="resaltado">Sistemas de conocimiento aumentado:</span> Recuperan información de bases internas para armar respuestas contextualizadas</li>
+                <li><span class="resaltado">Análisis de emociones en tiempo real:</span> Permite escalar conversaciones críticas a agentes humanos</li>
+                <li><span class="resaltado">Personalización hipercontextual:</span> Adapta interfaces según perfil comportamental e historial</li>
+            </ul>
+            
+            <h3>Operaciones y Cadena de Suministro</h3>
+            <p>Transformación de procesos operativos:</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Área</th>
+                        <th>Aplicación de IA</th>
+                        <th>Beneficio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Gestión de inventarios</td>
+                        <td>Modelos que combinan datos históricos, tendencias estacionales e indicadores económicos</td>
+                        <td>Optimización de stock y reducción de costos</td>
+                    </tr>
+                    <tr>
+                        <td>Logística</td>
+                        <td>Algoritmos de ruta dinámicos que incorporan condiciones en tiempo real</td>
+                        <td>Reducción de tiempos y costos de entrega</td>
+                    </tr>
+                    <tr>
+                        <td>Mantenimiento predictivo</td>
+                        <td>Sensores IoT procesados por modelos de detección de anomalías</td>
+                        <td>Prevención de fallos y reducción de downtime</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Desarrollo de Producto</h3>
+            <p>Incorporación de IA en múltiples etapas del ciclo:</p>
+            
+            <ul>
+                <li>Análisis de mercado automatizado procesa millones de fuentes para identificar tendencias emergentes</li>
+                <li>Generación de conceptos asistida produce variaciones creativas basadas en parámetros de diseño</li>
+                <li>Pruebas de usabilidad escaladas mediante simulación de interacciones con usuarios virtuales</li>
+                <li>Análisis de feedback a gran escala que categoriza, prioriza y sintetiza comentarios</li>
+            </ul>
+            
+
+        </div>
+        
+        <div class="separador"></div>
+        
+        <!-- Sección 7 -->
+        <div class="seccion" id="seccion7">
+            <h2><span class="numero-seccion">7.</span> Tendencias Evolutivas</h2>
+            
+            <h3>Hacia Sistemas Autónomos</h3>
+            <p>La integración actual evoluciona hacia sistemas agentivos donde componentes de IA toman decisiones autónomas dentro de marcos de objetivos:</p>
+            
+            <ul>
+                <li><span class="resaltado">Agentes especializados:</span> Colaboran mediante orquestación dinámica</li>
+                <li><span class="resaltado">Fine-tuning en tiempo real:</span> Adapta modelos genéricos a contextos específicos durante la ejecución</li>
+                <li><span class="resaltado">Modelos federados:</span> Combina capacidades de múltiples proveedores especializados</li>
+            </ul>
+            
+            <h3>Convergencia con Tecnologías Adyacentes</h3>
+            <div class="definicion">
+                <p><strong>Integración híbrida:</strong> Combinación con RPA para crear sistemas que combinan automatización de interfaz con procesamiento cognitivo. Integración con blockchain para crear registros inmutables de operaciones de IA, crucial para auditoría regulatoria y protección de propiedad intelectual.</p>
+            </div>
+            
+            <h3>Evolución del Ecosistema</h3>
+            <p>Marketplaces de flujos especializados emergen como repositorios de mejores prácticas. Sistemas de recomendación inteligente analizan patrones de uso para sugerir optimizaciones y detectar flujos obsoletos. Frameworks de governance avanzada establecen políticas automatizadas para control de versiones de modelos y cumplimiento regulatorio dinámico.</p>
+            
+
+        </div>
+        
+        <div class="separador"></div>
+        
+        <!-- Sección 8 -->
+        <div class="seccion" id="seccion8">
+            <h2><span class="numero-seccion">8.</span> Desafíos Éticos y de Gobernanza</h2>
+            
+            <h3>Consideraciones Éticas</h3>
+            <p>Los sesgos algorítmicos requieren sistemas de detección y mitigación continua mediante:</p>
+            
+            <ul>
+                <li>Auditoría diferencial de resultados</li>
+                <li>Balanceo activo de datasets</li>
+                <li>Ajuste de prompts para neutralidad</li>
+                <li>Transparencia explicable en lenguaje accesible</li>
+                <li>Mecanismos de "derecho a explicación" para usuarios</li>
+            </ul>
+            
+            <h3>Gestión de Riesgos</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Riesgo</th>
+                        <th>Mitigación</th>
+                        <th>Impacto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Prompt injection</td>
+                        <td>Sanitización de inputs y monitoreo de desviaciones</td>
+                        <td>Previene manipulación maliciosa del comportamiento del modelo</td>
+                    </tr>
+                    <tr>
+                        <td>Inconsistencia en resultados</td>
+                        <td>Versionado explícito y testing automático</td>
+                        <td>Garantiza estabilidad ante actualizaciones de proveedores</td>
+                    </tr>
+                    <tr>
+                        <td>Propiedad intelectual</td>
+                        <td>Políticas claras de derechos de uso y marcado de origen</td>
+                        <td>Reduce incertidumbre legal sobre contenido generado</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <h3>Gobernanza Organizacional</h3>
+            <p>La escalabilidad exitosa requiere estructuras que equilibren agilidad con control:</p>
+            
+            <ul>
+                <li><span class="resaltado">Comités de ética:</span> Establecen principios rectores y revisan casos limítrofes</li>
+                <li><span class="resaltado">Centros de excelencia:</span> Proporcionan expertise compartida y mantienen estándares técnicos</li>
+                <li><span class="resaltado">Gestión del ciclo de vida:</span> Cubre desde evaluación de proveedores hasta retiro ordenado de integraciones obsoletas</li>
+                <li><span class="resaltado">Programas de capacitación:</span> Desarrollan competencias híbridas que combinan dominio empresarial con comprensión de IA</li>
+            </ul>
+            
+        </div>
+    </div>
+    
+    <!-- Pie de página -->
+    <div class="pie-pagina">
+        <p>Documento técnico sobre integración de APIs de IA mediante n8n | Información confidencial - Uso interno</p>
+        <p>© 2026 - PEÑAHUB - Todos los derechos reservados</p>
+    </div>
+    
+    <script>
+        // Suavizar desplazamiento a secciones
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 20,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
